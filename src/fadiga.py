@@ -60,18 +60,25 @@ def fator_seguranca_soderberg(sigma_a, sigma_m, limite_fadiga, limite_escoamento
 
 
 def fator_seguranca_gerber(sigma_a, sigma_m, limite_fadiga, limite_resistencia):
+    """Fator de carga radial até a parábola de Gerber.
+
+    Para a = sigma_a/Se e b = max(sigma_m, 0)/Sut, a fronteira
+    sob amplificação proporcional n satisfaz a*n + (b*n)**2 = 1.
+    A raiz positiva é n = 2 / (a + sqrt(a*a + 4*b*b)).
+    A tensão média compressiva é limitada a zero, como nos demais
+    critérios deste protótipo educacional.
     """
-    Calcula o fator de segurança pelo critério parabólico de Gerber.
+    from math import hypot, isfinite
 
-    Modelo simplificado:
-    sigma_a/Se + (sigma_m/Sut)^2 = 1/n
-    """
+    valores = (sigma_a, sigma_m, limite_fadiga, limite_resistencia)
+    if not all(isfinite(v) for v in valores):
+        raise ValueError("Os parâmetros devem ser finitos.")
+    if sigma_a < 0 or limite_fadiga <= 0 or limite_resistencia <= 0:
+        raise ValueError("Amplitude não negativa e limites positivos são necessários.")
 
-    sigma_m_corrigida = max(sigma_m, 0)
-
-    indice = (sigma_a / limite_fadiga) + (sigma_m_corrigida / limite_resistencia) ** 2
-
-    if indice == 0:
+    a = sigma_a / limite_fadiga
+    b = max(sigma_m, 0.0) / limite_resistencia
+    denominador = a + hypot(a, 2.0 * b)
+    if denominador == 0:
         return float("inf")
-
-    return 1 / indice
+    return 2.0 / denominador
