@@ -37,6 +37,18 @@ Resultados:
 - grafico `sigma_m x sigma_a`;
 - grafico comparativo dos fatores de seguranca.
 
+### Verificação matemática
+
+O fator de segurança de Gerber é definido aqui como o multiplicador proporcional das tensões até a interseção com a parábola. Com `a = sigma_a/Se` e `b = max(sigma_m, 0)/Sut`, resolve-se `a*n + (b*n)^2 = 1`, e não simplesmente o inverso de `a + b^2`. Para tensão média compressiva, este modelo usa a aproximação conservadora de limitar a contribuição média a zero.
+
+Execute os testes unitários, a partir da raiz do projeto:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Os testes verificam casos analíticos e limites; não constituem validação experimental, certificação de materiais ou aprovação de um projeto estrutural.
+
 ## Modulo de Fluencia
 
 O modulo de fluencia estima, de forma didatica, indicadores preliminares de risco por fluencia.
